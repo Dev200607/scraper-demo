@@ -71,6 +71,9 @@ The n8n workflow (`n8n/workflow.json`) is included and ready to import, but it h
 ### 2. Local Backend → Supabase Migration
 The local backend currently runs as a Node.js/Express app (`backend/server.js`) on `localhost:3001`. It is **planned to be transferred to Supabase** (Edge Functions) so the backend is fully serverless and not dependent on a local machine. This migration has not yet been done.
 
+### 3. Scheduled Scraping (Cron)
+The n8n workflow is included but **scheduled scraping via cron has not yet been set up**. Once configured, n8n can automatically trigger scrapes on a recurring schedule (e.g., every hour, daily, weekly) without manual intervention, and route the results to Google Sheets or other destinations.
+
 ---
 
 ## 🏃‍♂️ Local Development
