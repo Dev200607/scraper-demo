@@ -8,9 +8,9 @@
     "dev": "node server.js"
   },
   "dependencies": {
-    "express": "^4.22.3",
-    "axios": "^1.7.2",
-    "cheerio": "^1.0.0-rc.12",
-    "cors": "^2.8.5"
+    "axios": "^1.23.0",
+    "cheerio": "^1.2.0",
+    "cors": "^2.8.6",
+    "express": "^4.22.3"
   }
 }
