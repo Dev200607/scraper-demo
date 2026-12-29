@@ -409,7 +409,9 @@
   </div>
 
   <script>
-    // Backend URL. Change to n8n webhook URL if you want to route through n8n later.
+    // Backend URL — for local development use localhost.
+    // After deploying to Vercel, change this to your Vercel URL, e.g.:
+    // const API_BASE = 'https://web-scraper-xxx.vercel.app';
     const API_BASE = 'http://localhost:3001';
 
     const form = document.getElementById('scrapeForm');
