@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WebScraper — Extract Any Website Data</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --accent: #ec4899;
+      --bg: #0f172a;
+      --card: rgba(30, 41, 59, 0.7);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .logo {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.025em;
+    }
+
+    .tagline {
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.5rem;
+      padding: 2rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .form-group {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 640px) {
+      .form-group {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input[type="url"] {
+      padding: 0.875rem 1.25rem;
+      font-size: 1rem;
+      border: 1px solid var(--glass-border);
+      border-radius: 0.75rem;
+      background: rgba(15, 23, 42, 0.5);
+      color: var(--text);
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    input[type="url"]::placeholder {
+      color: var(--text-muted);
+    }
+
+    input[type="url"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    button {
+      padding: 0.875rem 1.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      border: none;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .error {
+      color: var(--danger);
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+      display: none;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .results {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .results-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .meta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      color: #818cf8;
+      border-radius: 2rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .meta-badge.success {
+      background: rgba(34, 197, 94, 0.1);
+      border-color: rgba(34, 197, 94, 0.2);
+      color: var(--success);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid var(--glass-border);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #818cf8;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .section {
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .text-preview {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--glass-border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .list-group {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.875rem;
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid var(--glass-border);
+      border-radius: 0.75rem;
+      transition: all 0.2s;
+    }
+
+    .list-item:hover {
+      border-color: rgba(99, 102, 241, 0.3);
+      transform: translateX(4px);
+    }
+
+    .list-item img {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .list-item a {
+      color: #818cf8;
+      text-decoration: none;
+      font-weight: 500;
+      word-break: break-all;
+    }
+
+    .list-item a:hover {
+      text-decoration: underline;
+    }
+
+    .list-item .type-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--glass-border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 3rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">WebScraper</div>
+      <div class="tagline">Extract title, headings, links, images & text from any public website</div>
+    </header>
+
+    <div class="card">
+      <form id="scrapeForm">
+        <div class="form-group">
+          <input
+            type="url"
+            id="urlInput"
+            placeholder="https://example.com"
+            required
+          />
+          <button type="submit" id="submitBtn">Scrape</button>
+        </div>
+        <div id="error" class="error"></div>
+      </form>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <div>Scraping website...</div>
+      </div>
+
+      <div class="results" id="results">
+        <div class="results-header">
+          <div>
+            <div class="results-title" id="resultsTitle"></div>
+            <div class="meta-badge success" id="resultsStatus">
+              <span>●</span> <span id="resultsStatusText">Success</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-value" id="statLinks">0</span>
+            <span class="stat-label">Links</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="statImages">0</span>
+            <span class="stat-label">Images</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="statHeadings">0</span>
+            <span class="stat-label">Headings</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">📄 Page Text Preview</div>
+          <div class="text-preview" id="resultsText"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">🔗 Links</div>
+          <div class="list-group" id="resultsLinks"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">🖼️ Images</div>
+          <div class="list-group" id="resultsImages"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">📑 Headings</div>
+          <div class="list-group" id="resultsHeadings"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Built with Express + Cheerio · Ready for n8n automation
+    </div>
+  </div>
+
+  <script>
+    // Change this to your n8n webhook URL if you want to route through n8n
+    const API_BASE = 'http://localhost:3001';
+
+    const form = document.getElementById('scrapeForm');
+    const urlInput = document.getElementById('urlInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const errorEl = document.getElementById('error');
+    const loadingEl = document.getElementById('loading');
+    const resultsEl = document.getElementById('results');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorEl.style.display = 'none';
+      errorEl.textContent = '';
+      resultsEl.style.display = 'none';
+      loadingEl.style.display = 'block';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Scraping...';
+
+      const url = urlInput.value.trim();
+
+      try {
+        const res = await fetch(`${API_BASE}/scrape`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Scrape failed');
+        }
+
+        renderResults(data);
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.style.display = 'block';
+      } finally {
+        loadingEl.style.display = 'none';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Scrape';
+      }
+    });
+
+    function renderResults(data) {
+      document.getElementById('resultsTitle').textContent = data.title;
+      document.getElementById('resultsText').textContent = data.textPreview || '(no text)';
+      document.getElementById('statLinks').textContent = data.links?.length || 0;
+      document.getElementById('statImages').textContent = data.images?.length || 0;
+      document.getElementById('statHeadings').textContent = data.headings?.length || 0;
+
+      // Links
+      const linksList = document.getElementById('resultsLinks');
+      linksList.innerHTML = '';
+      if (data.links && data.links.length) {
+        data.links.forEach(l => {
+          const div = document.createElement('div');
+          div.className = 'list-item';
+          div.innerHTML = `
+            <a href="${l.href}" target="_blank" rel="noopener">${l.text || l.href}</a>
+            <span class="type-tag">link</span>
+          `;
+          linksList.appendChild(div);
+        });
+      } else {
+        linksList.innerHTML = '<div class="empty">No links found</div>';
+      }
+
+      // Images
+      const imagesList = document.getElementById('resultsImages');
+      imagesList.innerHTML = '';
+      if (data.images && data.images.length) {
+        data.images.forEach(img => {
+          const div = document.createElement('div');
+          div.className = 'list-item';
+          div.innerHTML = `
+            <img src="${img.src}" alt="${img.alt}" onerror="this.style.display='none'" />
+            <span>${img.alt || img.src}</span>
+            <span class="type-tag">image</span>
+          `;
+          imagesList.appendChild(div);
+        });
+      } else {
+        imagesList.innerHTML = '<div class="empty">No images found</div>';
+      }
+
+      // Headings
+      const headingsList = document.getElementById('resultsHeadings');
+      headingsList.innerHTML = '';
+      if (data.headings && data.headings.length) {
+        data.headings.forEach(h => {
+          const div = document.createElement('div');
+          div.className = 'list-item';
+          div.innerHTML = `
+            <span style="font-weight:600">${h.tag}</span>
+            <span>${h.text}</span>
+          `;
+          headingsList.appendChild(div);
+        });
+      } else {
+        headingsList.innerHTML = '<div class="empty">No headings found</div>';
+      }
+
+      resultsEl.style.display = 'block';
+      resultsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  </script>
+</body>
+</html>

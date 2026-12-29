@@ -1,0 +1,83 @@
+{
+  "name": "Web Scraper Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "scrape",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-node",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:3001/scrape",
+        "jsonParameters": true,
+        "options": {
+          "bodyContentType": "raw"
+        },
+        "bodyContentJson": "={{ $json.body }}",
+        "requestMethod": "POST"
+      },
+      "id": "http-request-node",
+      "name": "Call Scraper Backend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": [
+          { "name": "url", "value": "={{ $json.url }}", "type": "string" },
+          { "name": "title", "value": "={{ $json.title }}", "type": "string" },
+          { "name": "scrapedAt", "value": "={{ $json.scrapedAt }}", "type": "string" },
+          { "name": "linksCount", "value": "={{ $json.links.length }}", "type": "number" },
+          { "name": "imagesCount", "value": "={{ $json.images.length }}", "type": "number" },
+          { "name": "textPreview", "value": "={{ $json.textPreview }}", "type": "string" }
+        ],
+        "options": {}
+      },
+      "id": "set-node",
+      "name": "Format Results",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "html",
+        "responseBody": "=<html><body style='font-family:sans-serif;padding:2rem;'><h1>Scraped: {{ $json.title }}</h1><p>URL: {{ $json.url }}</p><p>Links: {{ $json.linksCount }} | Images: {{ $json.imagesCount }}</p><h3>Preview</h3><pre>{{ $json.textPreview }}</pre></body></html>",
+        "options": {}
+      },
+      "id": "respond-node",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [900, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [[{ "node": "Call Scraper Backend", "type": "main", "index": 0 }]]
+    },
+    "Call Scraper Backend": {
+      "main": [[{ "node": "Format Results", "type": "main", "index": 0 }]]
+    },
+    "Format Results": {
+      "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]]
+    },
+    "Respond to Webhook": {
+      "main": [[]]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "id": "scraper-workflow",
+  "meta": { "instanceId": "local" }
+}
