@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "api/*.js", "use": "@vercel/node" },
+    { "src": "frontend/index.html", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/scrape", "methods": ["POST", "OPTIONS"], "dest": "/api/scrape.js" },
+    { "src": "/health", "methods": ["GET"], "dest": "/api/health.js" },
+    { "src": "/(.*)", "dest": "/frontend/index.html" }
+  ]
+}
